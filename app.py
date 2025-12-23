@@ -97,7 +97,7 @@ def answer(question: str, request_id_state: str):
 
 with gr.Blocks(title=APP_NAME, theme=gr.themes.Default()) as demo:
     gr.Markdown(f"# {APP_NAME}\n世の中には答えが出ていない疑問がたくさんあります。「言い切るAI」に聞いてみましょう。きっと言い切ってくれます。")
-    gr.Markdown(f"ななまがり初瀬さんのネタ[「言い切る男」](https://www.youtube.com/playlist?list=PLYMjF6_K3td7_x9QUHzXbZ0Pc7ubFUtwP)のパロディAIです。")
+    gr.Markdown(f"ななまがり初瀬さんのネタ[「言い切る男」](https://www.youtube.com/playlist?list=PLYMjF6_K3td7_x9QUHzXbZ0Pc7ubFUtwP)のパロディAIです。元ネタを見たことがない方は、先にご覧ください。")
 
     gr.Image(value="https://raw.githubusercontent.com/fujitako03/assets/refs/heads/main/iikiru-ai.GIF", label="言い切るAI", interactive=False)
 
@@ -105,8 +105,8 @@ with gr.Blocks(title=APP_NAME, theme=gr.themes.Default()) as demo:
 
     with gr.Row():
         template1 = gr.Button("男女の友情は成立するか？", size="sm")
-        template2 = gr.Button("きのこか、たけのこか？", size="sm")
-        template3 = gr.Button("一生遊んで暮らすには？", size="sm")
+        template2 = gr.Button("犬か、猫か？", size="sm")
+        template3 = gr.Button("GeminiかChatGPTか？", size="sm")
 
     with gr.Row():
         question = gr.Textbox(label="質問", placeholder="例：卵が先か、鶏が先か？", lines=2)
