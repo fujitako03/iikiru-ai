@@ -12,6 +12,8 @@ LOG_WEBHOOK_TOKEN = os.getenv("LOG_WEBHOOK_TOKEN", "")  # 任意（あれば検�
 HF_ENDPOINT_URL = os.getenv("HF_ENDPOINT_URL", "")  # 任意: 推論をHF Inference Endpointに投げる場合
 HF_TOKEN = os.getenv("HF_TOKEN", "")  # 任意: 上記利用時
 
+
+
 client = OpenAI(
     base_url=HF_ENDPOINT_URL,
     api_key=HF_TOKEN,
@@ -56,6 +58,19 @@ def answer(question: str, request_id_state: str):
     req_id = request_id_state or str(uuid.uuid4())
     t0 = time.time()
 
+    # 解答欄に1行ずつ上書き表示する演出
+    prelude_lines = [
+        "どうも、言い切るAIです",
+        f"{question}",
+        "これまだ、まだ答えでてないですよね",
+        "私がその答えを言い切りましょう！！！！",
+        ""
+    ]
+
+    for line in prelude_lines:
+        yield line, req_id
+        time.sleep(3)  # 演出のためのスリープ
+
     prompt = build_prompt(question)
     out = call_inference_endpoint(prompt)
 
@@ -77,27 +92,38 @@ def answer(question: str, request_id_state: str):
     }
     safe_post_log(log)
 
-    # 次回以降も同一セッションで追えるようstate返す
-    return out, req_id
+    # 最終回答をyield
+    yield out, req_id
 
-with gr.Blocks(title=APP_NAME) as demo:
-    gr.Markdown(f"# 🗣️ {APP_NAME}\n世の中の答えが出ていない質問をすると、言い切るAIが答えを出します。")
-    gr.Markdown(f"ななまがり初瀬さんの[言い切る男](https://www.youtube.com/playlist?list=PLYMjF6_K3td7_x9QUHzXbZ0Pc7ubFUtwP)をインスパイアして作成しました。詳しくはこちらの記事をご覧ください。")
+with gr.Blocks(title=APP_NAME, theme=gr.themes.Default()) as demo:
+    gr.Markdown(f"# {APP_NAME}\n世の中には答えが出ていない疑問がたくさんあります。「言い切るAI」に聞いてみましょう。きっと言い切ってくれます。")
+    gr.Markdown(f"ななまがり初瀬さんのネタ[「言い切る男」](https://www.youtube.com/playlist?list=PLYMjF6_K3td7_x9QUHzXbZ0Pc7ubFUtwP)のパロディAIです。")
 
+    gr.Image(value="https://raw.githubusercontent.com/fujitako03/assets/refs/heads/main/iikiru-ai.GIF", label="言い切るAI", interactive=False)
 
     request_id_state = gr.State("")
 
     with gr.Row():
-        question = gr.Textbox(label="質問", placeholder="例：きのこか、たけのこか？", lines=2)
+        template1 = gr.Button("男女の友情は成立するか？", size="sm")
+        template2 = gr.Button("きのこか、たけのこか？", size="sm")
+        template3 = gr.Button("一生遊んで暮らすには？", size="sm")
+
+    with gr.Row():
+        question = gr.Textbox(label="質問", placeholder="例：卵が先か、鶏が先か？", lines=2)
+
+    template1.click(fn=lambda: "男女の友情は成立するか？", outputs=question)
+    template2.click(fn=lambda: "犬か、猫か？", outputs=question)
+    template3.click(fn=lambda: "GeminiかChatGPTか？", outputs=question)
 
     btn = gr.Button("言い切るAIに聞く", variant="primary")
     output = gr.Textbox(label="回答", lines=2)
-    debug = gr.Textbox(label="request_id（デバッグ用）", lines=1)
 
     btn.click(
         fn=answer,
         inputs=[question, request_id_state],
         outputs=[output, request_id_state],
-    ).then(lambda rid: rid, inputs=[request_id_state], outputs=[debug])
+    )
 
-demo.launch()
+    gr.Markdown(f"## 技術解説\n**言い切るAI**は、日本語オープンウェイトモデル **llm-jp-3.1-1.8b-instruct4** をベースに構築した、**ファインチューニングモデル**です。\n\n学習には **Unsloth** を用いた **QLoRAベースのSFT（教師ありファインチューニング）** を採用しています。\n\n学習データは **ShareGPT形式の1問1答のみ**で構成し、**理由説明や前置きを一切含めず、短く言い切る回答だけ**を与え続けることで、**「説明しないほうが正解」** という出力スタイルをモデルに定着させました。\n\nモデル公開先：\nhttps://huggingface.co/fujitako03/iikiru-ai-lora")
+
+demo.launch(theme=gr.themes.Default(primary_hue="red"))
