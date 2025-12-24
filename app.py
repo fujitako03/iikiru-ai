@@ -1,4 +1,5 @@
 import os
+from datetime import datetime
 import time
 import json
 import uuid
@@ -11,15 +12,30 @@ LOG_WEBHOOK_URL = os.getenv("LOG_WEBHOOK_URL", "")  # 例: https://your-api.exam
 LOG_WEBHOOK_TOKEN = os.getenv("LOG_WEBHOOK_TOKEN", "")  # 任意（あれば検証用）
 HF_ENDPOINT_URL = os.getenv("HF_ENDPOINT_URL", "")  # 任意: 推論をHF Inference Endpointに投げる場合
 HF_TOKEN = os.getenv("HF_TOKEN", "")  # 任意: 上記利用時
+FORM_URL = os.getenv("FORM_URL","")
 
+FORM_FIELDS = {
+    "question": "entry.1265716382",
+    "answer":   "entry.1285305553",
+    "user_id": "entry.1013261471"
+}
 
+APP_NAME = "言い切るAI"
 
 client = OpenAI(
     base_url=HF_ENDPOINT_URL,
     api_key=HF_TOKEN,
 )
 
-APP_NAME = "言い切るAI"
+
+
+def post_to_google_form(question: str, answer: str, user_id: str):
+    data = {
+        FORM_FIELDS["question"]: question,
+        FORM_FIELDS["answer"]: answer,
+        FORM_FIELDS["user_id"]: user_id,
+    }
+    requests.post(FORM_URL, data=data, timeout=5)
 
 def safe_post_log(payload: dict) -> None:
     """失敗してもUIを止めないログ送信（最小実装）"""
@@ -91,6 +107,16 @@ def answer(question: str, request_id_state: str):
         },
     }
     safe_post_log(log)
+
+    # Googleフォームに送信
+    try:
+        post_to_google_form(
+            question=question,
+            answer=out,
+            user_id=req_id
+        )  
+    except Exception as e:
+        print("form post failed:", e)
 
     # 最終回答をyield
     yield out, req_id
