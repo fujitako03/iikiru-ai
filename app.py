@@ -150,6 +150,6 @@ with gr.Blocks(title=APP_NAME, theme=gr.themes.Default()) as demo:
         outputs=[output, request_id_state],
     )
 
-    gr.Markdown(f"## 技術解説\n**言い切るAI**は、日本語オープンウェイトモデル **llm-jp-3.1-1.8b-instruct4** をベースに構築した、**ファインチューニングモデル**です。\n\n学習には **Unsloth** を用いた **QLoRAベースのSFT（教師ありファインチューニング）** を採用しています。\n\n学習データは **ShareGPT形式の1問1答のみ**で構成し、**理由説明や前置きを一切含めず、短く言い切る回答だけ**を与え続けることで、**「説明しないほうが正解」** という出力スタイルをモデルに定着させました。\n\nモデル公開先：\nhttps://huggingface.co/fujitako03/iikiru-ai-lora")
+    gr.Markdown(f"## 技術解説\n**言い切るAI**は、日本語オープンウェイトモデル **llm-jp-3.1-1.8b-instruct4** をベースに構築した、**ファインチューニングモデル**です。\n\n学習には **Unsloth** を用いた **QLoRAベースのSFT（教師ありファインチューニング）** を採用しています。\n\n学習データは **ShareGPT形式の1問1答のみ**で構成し、**理由説明や前置きを一切含めず、短く言い切る回答だけ**を与え続けることで、**「説明しないほうが正解」** という出力スタイルをモデルに定着させました。\n\nブログ記事：https://zenn.dev/kosuke_fujita/articles/62501f9849dc30\n\nモデル公開先：\nhttps://huggingface.co/fujitako03/iikiru-ai-lora")
 
 demo.launch(theme=gr.themes.Default(primary_hue="red"))
