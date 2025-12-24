@@ -78,14 +78,14 @@ def answer(question: str, request_id_state: str):
     prelude_lines = [
         "どうも、言い切るAIです",
         f"{question}",
-        "これまだ、まだ答えでてないですよね",
+        "これまだ答えでてないですよね",
         "私がその答えを言い切りましょう！！！！",
         ""
     ]
 
     for line in prelude_lines:
         yield line, req_id
-        time.sleep(3)  # 演出のためのスリープ
+        time.sleep(2.5)  # 演出のためのスリープ
 
     prompt = build_prompt(question)
     out = call_inference_endpoint(prompt)
@@ -122,8 +122,7 @@ def answer(question: str, request_id_state: str):
     yield out, req_id
 
 with gr.Blocks(title=APP_NAME, theme=gr.themes.Default()) as demo:
-    gr.Markdown(f"# {APP_NAME}\n世の中には答えが出ていない疑問がたくさんあります。「言い切るAI」に聞いてみましょう。きっと言い切ってくれます。")
-    gr.Markdown(f"ななまがり初瀬さんのネタ[「言い切る男」](https://www.youtube.com/playlist?list=PLYMjF6_K3td7_x9QUHzXbZ0Pc7ubFUtwP)のパロディAIです。元ネタを見たことがない方は、先にご覧ください。")
+    gr.Markdown(f"# {APP_NAME}\n[クソアプリアドベントカレンダー2025](https://zenn.dev/kosuke_fujita/articles/62501f9849dc30)の企画で制作した、ななまがり初瀬さんのネタ[「言い切る男」](https://www.youtube.com/playlist?list=PLYMjF6_K3td7_x9QUHzXbZ0Pc7ubFUtwP)のパロディAIです。元ネタを見たことがない方は、先にご覧ください。")
 
     gr.Image(value="https://raw.githubusercontent.com/fujitako03/assets/refs/heads/main/iikiru-ai.GIF", label="言い切るAI", interactive=False)
 
