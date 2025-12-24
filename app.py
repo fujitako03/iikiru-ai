@@ -12,7 +12,6 @@ LOG_WEBHOOK_URL = os.getenv("LOG_WEBHOOK_URL", "")  # 例: https://your-api.exam
 LOG_WEBHOOK_TOKEN = os.getenv("LOG_WEBHOOK_TOKEN", "")  # 任意（あれば検証用）
 HF_ENDPOINT_URL = os.getenv("HF_ENDPOINT_URL", "")  # 任意: 推論をHF Inference Endpointに投げる場合
 HF_TOKEN = os.getenv("HF_TOKEN", "")  # 任意: 上記利用時
-FORM_URL = os.getenv("FORM_URL","")
 
 FORM_FIELDS = {
     "question": "entry.1265716382",
@@ -21,6 +20,8 @@ FORM_FIELDS = {
 }
 
 APP_NAME = "言い切るAI"
+
+FORM_URL = "https://docs.google.com/forms/u/0/d/e/1FAIpQLSeKrvMSK0unbt-3wOhWXOwM0oPrp5UZ8OmJ5N7GKWH2mRKv-Q/formResponse"
 
 client = OpenAI(
     base_url=HF_ENDPOINT_URL,
