@@ -1,13 +1,20 @@
+"""言い切るAI — 質問に対して短く言い切る回答を返す Gradio アプリ。
+
+ななまがり初瀬さんのネタ「言い切る男」のパロディAI。
+llm-jp-3.1-1.8b-instruct4 を QLoRA で SFT したモデルを使用。
+"""
+
 import os
-from datetime import datetime
 import time
-import json
 import uuid
 import requests
 import gradio as gr
 from openai import OpenAI
+from dotenv import load_dotenv
 
-# ==== Secrets / Vars (HF SpacesのSettings > Secrets / Variablesで設定) ====
+load_dotenv()
+
+# ==== 環境変数 (ローカル: .env / HF Spaces: Settings > Secrets) ====
 LOG_WEBHOOK_URL = os.getenv("LOG_WEBHOOK_URL", "")  # 例: https://your-api.example.com/log
 LOG_WEBHOOK_TOKEN = os.getenv("LOG_WEBHOOK_TOKEN", "")  # 任意（あれば検証用）
 HF_ENDPOINT_URL = os.getenv("HF_ENDPOINT_URL", "")  # 任意: 推論をHF Inference Endpointに投げる場合
@@ -31,6 +38,7 @@ client = OpenAI(
 
 
 def post_to_google_form(question: str, answer: str, user_id: str):
+    """質問・回答・ユーザーIDをGoogleフォームに送信する。"""
     data = {
         FORM_FIELDS["question"]: question,
         FORM_FIELDS["answer"]: answer,
@@ -39,7 +47,7 @@ def post_to_google_form(question: str, answer: str, user_id: str):
     requests.post(FORM_URL, data=data, timeout=5)
 
 def safe_post_log(payload: dict) -> None:
-    """失敗してもUIを止めないログ送信（最小実装）"""
+    """失敗しても UI を止めないログ送信。"""
     if not LOG_WEBHOOK_URL:
         return
     headers = {"Content-Type": "application/json"}
@@ -51,7 +59,7 @@ def safe_post_log(payload: dict) -> None:
         pass  # ログ失敗は無視（本番では必要ならリトライ/バッファリング）
 
 def call_inference_endpoint(prompt: str) -> str:
-    """OpenAI クライアントを使用して推論を行う（パラメータ固定）"""
+    """HF Inference Endpoint に推論リクエストを送り、回答テキストを返す。"""
     try:
         resp = client.chat.completions.create(
             model="fujitako03/iikiru-ai-lora",
@@ -65,12 +73,14 @@ def call_inference_endpoint(prompt: str) -> str:
         return f"エラーが発生しました: {str(e)}"
 
 def build_prompt(q: str) -> str:
+    """質問文を推論用プロンプト形式に変換する。"""
     rules = (
         ""
     )
     return f"{rules}\n質問: {q}\n回答:"
 
 def answer(question: str, request_id_state: str):
+    """演出付きで質問に回答するジェネレータ。ログ送信・フォーム送信も行う。"""
     # セッション/リクエスト識別子（最小）
     req_id = request_id_state or str(uuid.uuid4())
     t0 = time.time()
